@@ -13,11 +13,11 @@ shader_pipeline()
         Err(_) -> false
 
     if !desktop
-        print("SKIPPED GPU verification: no macOS desktop session")
+        println("SKIPPED GPU verification: no macOS desktop session")
         return
 
     if !init(INIT_VIDEO)
-        print("SKIPPED GPU verification: " + error())
+        println("SKIPPED GPU verification: " + error())
         return
 
     defer quit()

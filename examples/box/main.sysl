@@ -52,7 +52,7 @@ main(args: []string) -> Result[unit, string]
             Some(value) -> value
             None -> return Err("OS entropy unavailable; specify --seed")
 
-    print(s"Rheos scene seed: ${initial_seed}")
+    println(s"Rheos scene seed: ${initial_seed}")
     if simulate > 0
         val bodies = scene(rough = friction_enabled,seed = initial_seed)
         val before = energy(bodies.view())
@@ -61,7 +61,7 @@ main(args: []string) -> Result[unit, string]
             step(bodies.view(),enclosure,1.0/120.0) match
                 Ok(_) -> ()
                 Err(message) -> return Err(s"step ${tick+1}: ${message}")
-        print(s"${simulate} steps, energy before ${before}, after ${energy(bodies.view())}")
+        println(s"${simulate} steps, energy before ${before}, after ${energy(bodies.view())}")
         return Ok(())
 
     val mixed = signal(true)
@@ -88,7 +88,7 @@ main(args: []string) -> Result[unit, string]
                 impacts.set(impacts.read() + stats.impulses)
             Err(message) ->
                 error.set(message)
-                print(s"Simulation paused; seed ${seed.read()}, step ${ticks.read()+1}: ${message}")
+                println(s"Simulation paused; seed ${seed.read()}, step ${ticks.read()+1}: ${message}")
                 paused.set(true)
 
     val view = viewport(f ->
@@ -123,7 +123,7 @@ main(args: []string) -> Result[unit, string]
 
         seed.set(stream.next_seed())
         seed_stream.set(stream)
-        print(s"Rheos scene seed: ${seed.read()}")
+        println(s"Rheos scene seed: ${seed.read()}")
         replay()
 
     val toggle_shapes: &Fn() -> unit = () ->
