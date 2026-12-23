@@ -54,11 +54,11 @@ main(args: []string) -> Result[unit, string]
 
     println(s"Rheos scene seed: ${initial_seed}")
     if simulate > 0
-        val bodies = scene(rough = friction_enabled,seed = initial_seed)
+        var bodies = scene(rough = friction_enabled,seed = initial_seed)
         val before = energy(bodies.view())
 
         for tick in 0..<simulate
-            step(bodies.view(),enclosure,1.0/120.0) match
+            step(bodies.view_mut(),enclosure,1.0/120.0) match
                 Ok(_) -> ()
                 Err(message) -> return Err(s"step ${tick+1}: ${message}")
         println(s"${simulate} steps, energy before ${before}, after ${energy(bodies.view())}")
@@ -80,9 +80,13 @@ main(args: []string) -> Result[unit, string]
     val error = signal("")
     val accumulator = signal(0.0)
     val elapsed_frames = signal(0)
+    // Whether the last frame let the window sleep, whose length the next one is handed.
+    val slept = signal(false)
 
     val advance: &Fn() -> unit = () ->
-        step(bodies.read().view(), enclosure, 1.0 / 120.0) match
+        var held = bodies.read()
+
+        step(held.view_mut(), enclosure, 1.0 / 120.0) match
             Ok(stats) ->
                 ticks.set(ticks.read() + 1)
                 impacts.set(impacts.read() + stats.impulses)
@@ -109,7 +113,7 @@ main(args: []string) -> Result[unit, string]
         val (_, wheel) = canvas.wheel(rect)
 
         if wheel != 0 then distance.set((distance.read() - real(wheel) * 0.03).clamp(8.0, 24.0))
-    )
+    , live = false)
 
     val replay: &Fn() -> unit = () ->
         bodies.set(scene(mixed.read(), rough.read(), seed.read()))
@@ -132,7 +136,8 @@ main(args: []string) -> Result[unit, string]
 
     val toggle_friction: &Fn() -> unit = () ->
         rough.set(!rough.read())
-        val storage = bodies.read().view()
+        var held = bodies.read()
+        val storage = held.view_mut()
 
         for k in 0..<storage.len
             storage[k].friction = if rough.read() then 0.2 else 0.0
@@ -173,15 +178,21 @@ main(args: []string) -> Result[unit, string]
     run(app("Rheos — floating bodies", tree, () -> 0x090D14u32, 1280, 800,
             gpu = GPU_SHADERFORMAT_MSL, control = control, hidden = hidden, on_frame = dt ->
         if !paused.read()
-            val delta = if frames > 0 then 1.0 / 60.0 else dt.min(0.1)
+            val delta = if frames > 0 then 1.0 / 60.0 else owed(dt, slept.read())
 
             accumulator.set(accumulator.read() + delta * (if slow.read() then 0.2 else 1.0))
             while accumulator.read() >= 1.0 / 120.0 && !paused.read()
                 advance()
                 accumulator.set(accumulator.read() - 1.0 / 120.0)
 
-        elapsed_frames.set(elapsed_frames.read() + 1)
-        if frames > 0 && elapsed_frames.read() == frames && shot != "" then save_frame(shot)
-        if frames > 0 && elapsed_frames.read() > frames then stop()
+        // A shot or a counted run draws every frame. A window of its own sleeps while it is paused, and
+        // writes nothing that would wake it again.
+        if frames > 0
+            elapsed_frames.set(elapsed_frames.read() + 1)
+            if elapsed_frames.read() == frames && shot != "" then save_frame(shot)
+            if elapsed_frames.read() > frames then stop()
+        else
+            if slept.read() != paused.read() then slept.set(paused.read())
+            if paused.read() then rest()
     ))
 end main

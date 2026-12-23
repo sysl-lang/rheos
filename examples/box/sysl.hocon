@@ -1,14 +1,14 @@
 package {
   name = "rheos-box"
-  version = "0.0.1"
-  sysl = "0.9.0"
+  version = "0.0.2"
+  sysl = "0.22.0"
 }
 
 optimization = "2"
 
 dependencies {
   rheos { path = "../.." }
-  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.2.22" }
+  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.3.0" }
 }
 
 requires {

@@ -1,0 +1,9 @@
+module demo
+@tests
+
+@test("a frame owes a tenth of a second at most, and a sixtieth after a sleep")
+frame_time()
+    assert(owed(0.02, false) == 0.02)
+    assert(owed(3.0, false) == 0.1)
+    assert(owed(3.0, true) == 1.0 / 60.0)
+    assert(owed(0.001, true) == 0.001)

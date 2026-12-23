@@ -112,7 +112,7 @@ private val colours: [][4]f32 = [
     [0.25, 0.78, 0.91, 1.0], [1.0, 0.57, 0.27, 1.0], [0.63, 0.52, 0.96, 1.0],
     [0.42, 0.86, 0.63, 1.0], [0.98, 0.78, 0.35, 1.0], [0.96, 0.43, 0.55, 1.0]]
 
-draw(f: ViewportFrame, pipe: &GpuPipeline, bodies: []Body, yaw: real, tilt: real, distance: real)
+draw(f: ViewportFrame, pipe: &GpuPipeline, bodies: []const Body, yaw: real, tilt: real, distance: real)
     val pass = f.pass(0.035, 0.05, 0.08).unwrap()
 
     pass.bind_pipeline(pipe)

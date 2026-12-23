@@ -1,0 +1,5 @@
+module demo
+
+// The seconds of physics a frame of the window owes, `dt` seconds after the last. A frame late by more
+// than a tenth of a second does not owe the time it lost, and one that follows a sleep owes a sixtieth.
+owed(dt: real, slept: bool) -> real = dt.min(if slept then 1.0 / 60.0 else 0.1)

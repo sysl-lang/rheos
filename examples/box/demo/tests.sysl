@@ -5,12 +5,12 @@ import sh.sysl.rheos.*
 
 @test("one minute in the box conserves energy, contains bodies and keeps unit orientations")
 long_run()
-    val bodies = scene(false, false)
+    var bodies = scene(false, false)
     val initial = energy(bodies.view())
     var impulses = 0
 
     for tick in 0..<7200
-        impulses += step(bodies.view(), enclosure, 1.0 / 120.0).unwrap().impulses
+        impulses += step(bodies.view_mut(),enclosure, 1.0 / 120.0).unwrap().impulses
 
         if tick % 120 == 0
             for b in bodies.view()
@@ -35,13 +35,13 @@ end long_run
 
 @test("reset recreates the same simulation without sharing its bodies")
 replay()
-    val a = scene()
-    val b = scene()
+    var a = scene()
+    var b = scene()
     val original = b[0].position
 
-    _ = step(a.view(), enclosure, 1.0 / 120.0).unwrap()
+    _ = step(a.view_mut(),enclosure, 1.0 / 120.0).unwrap()
     assert_eq(b[0].position, original)
-    _ = step(b.view(), enclosure, 1.0 / 120.0).unwrap()
+    _ = step(b.view_mut(),enclosure, 1.0 / 120.0).unwrap()
 
     for i in 0..<a.len()
         assert_eq(a[i].position, b[i].position)
@@ -51,13 +51,13 @@ end replay
 
 @test("mixed shapes stay contained and separated while friction dissipates energy")
 mixed_run()
-    val bodies = scene()
+    var bodies = scene()
     val initial = energy(bodies.view())
     var peak = initial
     var rotating = false
 
     for tick in 0..<2400
-        _ = step(bodies.view(), enclosure, 1.0 / 120.0).unwrap()
+        _ = step(bodies.view_mut(),enclosure, 1.0 / 120.0).unwrap()
         val now = energy(bodies.view())
 
         if now > peak then peak = now
@@ -90,11 +90,11 @@ end mixed_run
 
 @test("frictionless mixed shapes do not gain energy during sustained tumbling")
 mixed_elastic_run()
-    val bodies = scene(true, false)
+    var bodies = scene(true, false)
     val initial = energy(bodies.view())
 
     for tick in 0..<3600
-        _ = step(bodies.view(), enclosure, 1.0 / 120.0).unwrap()
+        _ = step(bodies.view_mut(),enclosure, 1.0 / 120.0).unwrap()
 
         if tick % 120 == 0
             assert(energy(bodies.view()) <= initial * 1.001, "elastic contacts must not create energy")
@@ -145,11 +145,11 @@ random_motion()
     val seeds: []u64 = [0,1,7,19,1337,18446744073709551615]
 
     for seed in seeds
-        val bodies = scene(seed=seed)
+        var bodies = scene(seed=seed)
         val initial = energy(bodies.view())
 
         for tick in 0..<360
-            step(bodies.view(),enclosure,1.0/120.0) match
+            step(bodies.view_mut(),enclosure,1.0/120.0) match
                 Ok(_) -> ()
                 Err(message) -> assert(false,s"seed ${seed}, tick ${tick}: ${message}")
             assert(energy(bodies.view()) <= initial*1.001)

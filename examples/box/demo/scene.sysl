@@ -117,7 +117,7 @@ scene(mixed: bool = true, rough: bool = true, seed: u64 = 42) -> Buf[Body]
     bodies
 end scene
 
-energy(bodies: []Body) -> real
+energy(bodies: []const Body) -> real
     var total = 0.0
 
     for b in bodies do total += b.kinetic_energy()
