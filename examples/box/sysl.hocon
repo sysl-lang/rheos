@@ -8,7 +8,7 @@ optimization = "2"
 
 dependencies {
   rheos { path = "../.." }
-  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.3.0" }
+  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.3.4" }
 }
 
 requires {
